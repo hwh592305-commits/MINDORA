@@ -3,122 +3,242 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MINDORA - Mind Mapping</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MINDORA</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#101522;color:#f4f6fc;height:100vh;overflow:hidden}
-header{height:65px;background:#171f30;border-bottom:1px solid #293449;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-.logo{font-size:23px;font-weight:800;letter-spacing:2px;color:#8c9eff}
-.actions{display:flex;gap:8px}
-button{border:1px solid #35415a;background:#222d42;color:white;padding:9px 13px;border-radius:8px;cursor:pointer}
-button:hover{background:#34435e}
-.primary{background:#6679ed;border-color:#6679ed}
-main{display:flex;height:calc(100vh - 65px)}
-.sidebar{width:230px;background:#171f30;border-right:1px solid #293449;padding:18px;flex-shrink:0}
-.sidebar h3{font-size:13px;color:#8997b2;margin-bottom:14px}
-.tool{width:100%;text-align:left;margin-bottom:9px;padding:12px}
-.canvas{flex:1;position:relative;overflow:auto;background-color:#101522;background-image:radial-gradient(#303b51 1px,transparent 1px);background-size:22px 22px}
-.workspace{min-width:900px;min-height:650px;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
-.node{position:absolute;padding:15px 24px;border-radius:12px;background:#6578ed;color:white;font-weight:bold;text-align:center;min-width:145px;cursor:grab;z-index:2;box-shadow:0 5px 20px #0005}
-.node:focus{outline:2px solid white}
-.center{left:50%;top:50%;transform:translate(-50%,-50%);background:#775ce8;font-size:19px;padding:20px 30px}
-.n1{left:25%;top:25%;background:#178eaa}
-.n2{left:70%;top:25%;background:#c16a38}
-.n3{left:25%;top:72%;background:#248e70}
-.n4{left:70%;top:72%;background:#a04d99}
-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-line{stroke:#7e8baa;stroke-width:2}
-.hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#8793ac;font-size:12px}
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#f5f6ff;font-family:Arial,sans-serif;overflow:hidden}
+header{height:65px;background:#171f30;border-bottom:1px solid #303a50;display:flex;align-items:center;justify-content:space-between;padding:0 15px}
+.logo{font-size:23px;font-weight:800;letter-spacing:2px;color:#91a2ff}
+.toolbar{display:flex;gap:7px}
+button{border:1px solid #394761;background:#253149;color:white;padding:10px 13px;border-radius:8px;cursor:pointer}
+button:active{transform:scale(.96)}
+.primary{background:#687cf0;border-color:#687cf0}
+main{display:flex;height:calc(100dvh - 65px)}
+.sidebar{width:190px;flex-shrink:0;background:#171f30;padding:15px;border-right:1px solid #303a50}
+.sidebar h3{font-size:12px;color:#9aa8c2;margin:8px 0 15px}
+.tool{width:100%;margin-bottom:9px;text-align:left}
+.canvas{flex:1;overflow:auto;background-color:#101522;background-image:radial-gradient(#303b51 1px,transparent 1px);background-size:22px 22px;touch-action:pan-x pan-y}
+.stage{position:relative;width:1500px;height:1000px}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.connection{fill:none;stroke:#7383b5;stroke-width:2.5}
+.node{position:absolute;min-width:145px;max-width:210px;min-height:48px;padding:13px 32px 13px 14px;border-radius:12px;background:#6578ed;color:white;font-weight:bold;text-align:center;box-shadow:0 5px 18px #0005;transform:translate(-50%,-50%);z-index:2;cursor:grab;touch-action:pan-x pan-y}
+.node.selected{outline:2px solid white;box-shadow:0 0 0 4px #687cf055,0 5px 18px #0005}
+.node-label{outline:none;min-width:75px;overflow-wrap:anywhere;cursor:text}
+.add-child{position:absolute;right:-13px;top:50%;transform:translateY(-50%);width:27px;height:27px;padding:0;border-radius:50%;background:#20b98a;border:2px solid #101522;font-size:19px;font-weight:bold;display:none}
+.node.selected .add-child{display:block}
+.center{background:#765ce8;font-size:18px;padding:19px 35px}
+.node[data-color="1"]{background:#168da9}
+.node[data-color="2"]{background:#c16a38}
+.node[data-color="3"]{background:#248e70}
+.node[data-color="4"]{background:#a04d99}
+.hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;color:#8290aa;background:#171f30dd;padding:8px 12px;border-radius:20px;white-space:nowrap;pointer-events:none}
 @media(max-width:650px){
-.sidebar{width:125px;padding:10px}
-.sidebar h3{font-size:11px}
+.sidebar{width:125px;padding:9px}
+.sidebar h3{font-size:10px}
 .tool{font-size:11px;padding:10px 5px}
 .logo{font-size:18px}
-header{padding:0 10px}
-.actions button{font-size:11px;padding:8px}
+header{padding:0 8px}
+.toolbar button{font-size:11px;padding:8px}
 }
 </style>
 </head>
 <body>
 <header>
 <div class="logo">MINDORA</div>
-<div class="actions">
-<button onclick="addNode()">+ Node</button>
+<div class="toolbar">
+<button onclick="addRoot()">+ Node</button>
 <button class="primary" onclick="saveMap()">Save</button>
 </div>
 </header>
 <main>
 <aside class="sidebar">
 <h3>WORKSPACE</h3>
-<button class="tool" onclick="addNode()">＋ Add Node</button>
+<button class="tool" onclick="addRoot()">＋ New Node</button>
+<button class="tool" onclick="addChild()">⑂ Add Branch</button>
+<button class="tool" onclick="deleteSelected()">✕ Delete Node</button>
+<h3>APPEARANCE</h3>
+<button class="tool" onclick="changeColor()">◉ Change Color</button>
 <button class="tool" onclick="resetMap()">↻ Reset Map</button>
-<h3 style="margin-top:25px">APPEARANCE</h3>
-<button class="tool" onclick="changeColor()">◉ Change Colors</button>
-<button class="tool" onclick="toggleTheme()">☾ Toggle Theme</button>
 </aside>
 <section class="canvas" id="canvas">
-<div class="workspace" id="workspace">
-<svg id="connections">
-<line x1="50%" y1="50%" x2="25%" y2="25%"/>
-<line x1="50%" y1="50%" x2="70%" y2="25%"/>
-<line x1="50%" y1="50%" x2="25%" y2="72%"/>
-<line x1="50%" y1="50%" x2="70%" y2="72%"/>
-</svg>
-<div class="node center" contenteditable="true">MY MAIN IDEA</div>
-<div class="node n1" contenteditable="true">First Branch</div>
-<div class="node n2" contenteditable="true">Second Branch</div>
-<div class="node n3" contenteditable="true">Third Branch</div>
-<div class="node n4" contenteditable="true">Fourth Branch</div>
+<div class="stage" id="stage">
+<svg id="lines"></svg>
 </div>
-<div class="hint">Drag nodes • Click text to edit</div>
 </section>
 </main>
+<div class="hint">Select a node • Press + to add a branch • Drag to move</div>
 <script>
-const workspace=document.getElementById('workspace');
-function addNode(){
-const n=document.createElement('div');
-n.className='node';
-n.contentEditable=true;
-n.textContent='New Idea';
-n.style.left=(15+Math.random()*65)+'%';
-n.style.top=(15+Math.random()*65)+'%';
-workspace.appendChild(n);
-makeDraggable(n);
+const stage=document.getElementById('stage');
+const lines=document.getElementById('lines');
+let nodes=[];
+let selected=null;
+let nextId=1;
+let dragging=null;
+
+function createNode(text,x,y,parent=null,color=0){
+const id=nextId++;
+const node={id,text,x,y,parent,color};
+nodes.push(node);
+render();
+selectNode(id);
+return node;
 }
-function makeDraggable(el){
-let active=false,dx=0,dy=0;
-el.addEventListener('pointerdown',e=>{
-if(e.target.isContentEditable && window.getSelection().toString())return;
-active=true;
-const r=el.getBoundingClientRect();
-dx=e.clientX-r.left;dy=e.clientY-r.top;
-el.setPointerCapture(e.pointerId);
+
+function render(){
+stage.querySelectorAll('.node').forEach(e=>e.remove());
+nodes.forEach(n=>{
+const el=document.createElement('div');
+el.className='node'+(n.id===selected?' selected':'');
+if(n.parent===null)el.classList.add('center');
+el.dataset.id=n.id;
+el.dataset.color=n.color;
+el.style.left=n.x+'px';
+el.style.top=n.y+'px';
+
+const label=document.createElement('div');
+label.className='node-label';
+label.contentEditable='true';
+label.spellcheck=false;
+label.textContent=n.text;
+label.addEventListener('input',()=>{n.text=label.innerText});
+
+const plus=document.createElement('button');
+plus.className='add-child';
+plus.textContent='+';
+plus.contentEditable='false';
+plus.addEventListener('pointerdown',e=>e.stopPropagation());
+plus.addEventListener('click',e=>{
+e.stopPropagation();
+selectNode(n.id);
+addChild();
 });
-el.addEventListener('pointermove',e=>{
-if(!active)return;
-const r=workspace.getBoundingClientRect();
-el.style.left=(e.clientX-r.left-dx)+'px';
-el.style.top=(e.clientY-r.top-dy)+'px';
+
+el.append(label,plus);
+el.addEventListener('click',()=>selectNode(n.id));
+el.addEventListener('pointerdown',startDrag);
+stage.appendChild(el);
 });
-el.addEventListener('pointerup',()=>active=false);
-el.addEventListener('pointercancel',()=>active=false);
+drawLines();
 }
-document.querySelectorAll('.node').forEach(makeDraggable);
+
+function drawLines(){
+lines.innerHTML='';
+nodes.forEach(n=>{
+if(n.parent===null)return;
+const p=nodes.find(v=>v.id===n.parent);
+if(!p)return;
+const dx=n.x-p.x;
+const curve=document.createElementNS('http://www.w3.org/2000/svg','path');
+const middle=p.x+dx*.5;
+curve.setAttribute('d',`M ${p.x} ${p.y} C ${middle} ${p.y}, ${middle} ${n.y}, ${n.x} ${n.y}`);
+curve.setAttribute('class','connection');
+lines.appendChild(curve);
+});
+}
+
+function selectNode(id){
+selected=id;
+render();
+}
+
+function addChild(){
+const parent=nodes.find(n=>n.id===selected);
+if(!parent){
+alert('Select a node first');
+return;
+}
+const siblings=nodes.filter(n=>n.parent===parent.id);
+const offset=(siblings.length%5)*105-150;
+const direction=parent.x>stage.clientWidth-350?-1:1;
+createNode('New Branch',parent.x+direction*240,parent.y+offset,parent.id,(siblings.length%4)+1);
+}
+
+function addRoot(){
+createNode('New Idea',750+Math.random()*150,250+Math.random()*400,null,1);
+}
+
+function startDrag(e){
+if(e.target.closest('button')||e.target.isContentEditable)return;
+const id=Number(e.currentTarget.dataset.id);
+selectNode(id);
+const n=nodes.find(v=>v.id===id);
+dragging={id,dx:e.clientX-n.x,dy:e.clientY-n.y};
+e.currentTarget.setPointerCapture(e.pointerId);
+}
+
+stage.addEventListener('pointermove',e=>{
+if(!dragging)return;
+const rect=stage.getBoundingClientRect();
+const scaleX=stage.offsetWidth/rect.width;
+const scaleY=stage.offsetHeight/rect.height;
+const n=nodes.find(v=>v.id===dragging.id);
+n.x=(e.clientX-rect.left)*scaleX-dragging.dx;
+n.y=(e.clientY-rect.top)*scaleY-dragging.dy;
+const el=stage.querySelector(`[data-id="${n.id}"]`);
+if(el){
+el.style.left=n.x+'px';
+el.style.top=n.y+'px';
+}
+drawLines();
+});
+stage.addEventListener('pointerup',()=>dragging=null);
+stage.addEventListener('pointercancel',()=>dragging=null);
+
+function deleteSelected(){
+if(selected===null)return;
+const remove=new Set([selected]);
+let changed=true;
+while(changed){
+changed=false;
+nodes.forEach(n=>{
+if(remove.has(n.parent)&&!remove.has(n.id)){
+remove.add(n.id);changed=true;
+}
+});
+}
+nodes=nodes.filter(n=>!remove.has(n.id));
+selected=null;
+render();
+}
+
+function changeColor(){
+if(selected===null)return;
+const n=nodes.find(v=>v.id===selected);
+n.color=(n.color+1)%5;
+render();
+}
+
 function saveMap(){
-const data=[...document.querySelectorAll('.node')].map(n=>({text:n.innerText,left:n.style.left,top:n.style.top,className:n.className}));
-localStorage.setItem('mindora-map',JSON.stringify(data));
-alert('Mind map saved successfully!');
+localStorage.setItem('mindora-data',JSON.stringify(nodes));
+alert('Map saved successfully!');
+}
+
+function loadMap(){
+const saved=localStorage.getItem('mindora-data');
+if(saved){
+try{
+nodes=JSON.parse(saved);
+nextId=Math.max(0,...nodes.map(n=>n.id))+1;
+}catch(e){nodes=[];}
+}
+if(!nodes.length){
+createNode('MY MAIN IDEA',750,500);
+const root=nodes[0];
+createNode('First Branch',510,300,root.id,1);
+createNode('Second Branch',990,300,root.id,2);
+createNode('Third Branch',510,700,root.id,3);
+createNode('Fourth Branch',990,700,root.id,4);
+}
+render();
 }
 function resetMap(){
-if(confirm('Reset the mind map?'))location.reload();
+if(confirm('Delete current map and start again?')){
+localStorage.removeItem('mindora-data');
+nodes=[];selected=null;nextId=1;loadMap();
 }
-function changeColor(){
-document.querySelectorAll('.node').forEach(n=>n.style.background='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0'));
 }
-function toggleTheme(){
-document.body.style.background=document.body.style.background==='#f2f4fa'?'#101522':'#f2f4fa';
-}
+loadMap();
 </script>
 </body>
 </html>
