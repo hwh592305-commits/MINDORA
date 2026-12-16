@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINDORA - Mind Mapping</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#101522;color:#f4f6fc;height:100vh;overflow:hidden}
+header{height:65px;background:#171f30;border-bottom:1px solid #293449;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.logo{font-size:23px;font-weight:800;letter-spacing:2px;color:#8c9eff}
+.actions{display:flex;gap:8px}
+button{border:1px solid #35415a;background:#222d42;color:white;padding:9px 13px;border-radius:8px;cursor:pointer}
+button:hover{background:#34435e}
+.primary{background:#6679ed;border-color:#6679ed}
+main{display:flex;height:calc(100vh - 65px)}
+.sidebar{width:230px;background:#171f30;border-right:1px solid #293449;padding:18px;flex-shrink:0}
+.sidebar h3{font-size:13px;color:#8997b2;margin-bottom:14px}
+.tool{width:100%;text-align:left;margin-bottom:9px;padding:12px}
+.canvas{flex:1;position:relative;overflow:auto;background-color:#101522;background-image:radial-gradient(#303b51 1px,transparent 1px);background-size:22px 22px}
+.workspace{min-width:900px;min-height:650px;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.node{position:absolute;padding:15px 24px;border-radius:12px;background:#6578ed;color:white;font-weight:bold;text-align:center;min-width:145px;cursor:grab;z-index:2;box-shadow:0 5px 20px #0005}
+.node:focus{outline:2px solid white}
+.center{left:50%;top:50%;transform:translate(-50%,-50%);background:#775ce8;font-size:19px;padding:20px 30px}
+.n1{left:25%;top:25%;background:#178eaa}
+.n2{left:70%;top:25%;background:#c16a38}
+.n3{left:25%;top:72%;background:#248e70}
+.n4{left:70%;top:72%;background:#a04d99}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+line{stroke:#7e8baa;stroke-width:2}
+.hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#8793ac;font-size:12px}
+@media(max-width:650px){
+.sidebar{width:125px;padding:10px}
+.sidebar h3{font-size:11px}
+.tool{font-size:11px;padding:10px 5px}
+.logo{font-size:18px}
+header{padding:0 10px}
+.actions button{font-size:11px;padding:8px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">MINDORA</div>
+<div class="actions">
+<button onclick="addNode()">+ Node</button>
+<button class="primary" onclick="saveMap()">Save</button>
+</div>
+</header>
+<main>
+<aside class="sidebar">
+<h3>WORKSPACE</h3>
+<button class="tool" onclick="addNode()">＋ Add Node</button>
+<button class="tool" onclick="resetMap()">↻ Reset Map</button>
+<h3 style="margin-top:25px">APPEARANCE</h3>
+<button class="tool" onclick="changeColor()">◉ Change Colors</button>
+<button class="tool" onclick="toggleTheme()">☾ Toggle Theme</button>
+</aside>
+<section class="canvas" id="canvas">
+<div class="workspace" id="workspace">
+<svg id="connections">
+<line x1="50%" y1="50%" x2="25%" y2="25%"/>
+<line x1="50%" y1="50%" x2="70%" y2="25%"/>
+<line x1="50%" y1="50%" x2="25%" y2="72%"/>
+<line x1="50%" y1="50%" x2="70%" y2="72%"/>
+</svg>
+<div class="node center" contenteditable="true">MY MAIN IDEA</div>
+<div class="node n1" contenteditable="true">First Branch</div>
+<div class="node n2" contenteditable="true">Second Branch</div>
+<div class="node n3" contenteditable="true">Third Branch</div>
+<div class="node n4" contenteditable="true">Fourth Branch</div>
+</div>
+<div class="hint">Drag nodes • Click text to edit</div>
+</section>
+</main>
+<script>
+const workspace=document.getElementById('workspace');
+function addNode(){
+const n=document.createElement('div');
+n.className='node';
+n.contentEditable=true;
+n.textContent='New Idea';
+n.style.left=(15+Math.random()*65)+'%';
+n.style.top=(15+Math.random()*65)+'%';
+workspace.appendChild(n);
+makeDraggable(n);
+}
+function makeDraggable(el){
+let active=false,dx=0,dy=0;
+el.addEventListener('pointerdown',e=>{
+if(e.target.isContentEditable && window.getSelection().toString())return;
+active=true;
+const r=el.getBoundingClientRect();
+dx=e.clientX-r.left;dy=e.clientY-r.top;
+el.setPointerCapture(e.pointerId);
+});
+el.addEventListener('pointermove',e=>{
+if(!active)return;
+const r=workspace.getBoundingClientRect();
+el.style.left=(e.clientX-r.left-dx)+'px';
+el.style.top=(e.clientY-r.top-dy)+'px';
+});
+el.addEventListener('pointerup',()=>active=false);
+el.addEventListener('pointercancel',()=>active=false);
+}
+document.querySelectorAll('.node').forEach(makeDraggable);
+function saveMap(){
+const data=[...document.querySelectorAll('.node')].map(n=>({text:n.innerText,left:n.style.left,top:n.style.top,className:n.className}));
+localStorage.setItem('mindora-map',JSON.stringify(data));
+alert('Mind map saved successfully!');
+}
+function resetMap(){
+if(confirm('Reset the mind map?'))location.reload();
+}
+function changeColor(){
+document.querySelectorAll('.node').forEach(n=>n.style.background='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0'));
+}
+function toggleTheme(){
+document.body.style.background=document.body.style.background==='#f2f4fa'?'#101522':'#f2f4fa';
+}
+</script>
+</body>
+</html>
