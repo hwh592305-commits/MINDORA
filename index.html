@@ -240,6 +240,71 @@ localStorage.removeItem('mindora-data');
 nodes=[];selected=null;nextId=1;loadMap();
 }
 }
+  
+async function exportPDF(){
+  if(!window.html2canvas || !window.jspdf){
+    alert('PDF libraries are not loaded. Check your internet connection.');
+    return;
+  }
+
+  try{
+    const button=document.querySelector('[onclick="exportPDF()"]');
+    button.textContent='Exporting...';
+    button.disabled=true;
+
+    const canvas=await html2canvas(stage,{
+      backgroundColor:'#101522',
+      scale:2,
+      useCORS:true,
+      logging:false
+    });
+
+    const image=canvas.toDataURL('image/png');
+    const {jsPDF}=window.jspdf;
+
+    const pdf=new jsPDF({
+      orientation:'landscape',
+      unit:'mm',
+      format:'a4'
+    });
+
+    const pageWidth=297;
+    const pageHeight=210;
+    const margin=10;
+
+    const maxWidth=pageWidth-margin*2;
+    const maxHeight=pageHeight-margin*2;
+
+    const ratio=Math.min(
+      maxWidth/canvas.width,
+      maxHeight/canvas.height
+    );
+
+    const width=canvas.width*ratio;
+    const height=canvas.height*ratio;
+
+    pdf.addImage(
+      image,
+      'PNG',
+      (pageWidth-width)/2,
+      (pageHeight-height)/2,
+      width,
+      height
+    );
+
+    pdf.save('MINDORA-MindMap.pdf');
+    button.textContent='PDF ↓';
+    button.disabled=false;
+
+  }catch(error){
+    console.error(error);
+    alert('PDF export failed. Please try again.');
+    const button=document.querySelector('[onclick="exportPDF()"]');
+    button.textContent='PDF ↓';
+    button.disabled=false;
+  }
+}
+
 loadMap();
 </script>
 </body>
